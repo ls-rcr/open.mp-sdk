@@ -8,7 +8,7 @@ namespace Impl
 
 inline bool getVehicleModelInfo(int model, VehicleModelInfoType type, Vector3& out)
 {
-	if (!isValidVehicleModel(model))
+	if (model < 400 || model > 611)
 	{
 		return false;
 	}
@@ -226,52 +226,53 @@ inline bool getVehicleModelInfo(int model, VehicleModelInfoType type, Vector3& o
 		{ { 2.480000f, 1.429999f, 1.629999f }, { 0.000000f, 0.000000f, 0.000000f }, { 0.000000f, 0.000000f, 0.000000f }, { 0.000000f, 0.000000f, 0.000000f }, { 1.139999f, -0.409999f, -0.140000f }, { 1.139999f, -0.720000f, -0.140000f }, { 0.000000f, 0.000000f, 0.000000f }, -50.000000f, -50.000000f },
 		{ { 2.130000f, 3.160000f, 1.830000f }, { 0.000000f, 0.000000f, 0.000000f }, { 0.000000f, 0.000000f, 0.000000f }, { 0.000000f, 0.000000f, 0.000000f }, { 0.930000f, 0.340000f, -0.250000f }, { 0.930000f, -0.379999f, -0.250000f }, { 0.000000f, 0.000000f, 0.000000f }, -50.000000f, -50.000000f } } };
 
-	model -= 400;
+	const VehicleModelInfo* info = &allModelInfo[model - 400];
+
 	switch (type)
 	{
 	case VehicleModelInfo_Size:
 	{
-		out = allModelInfo[model].Size;
+		out = info->Size;
 		break;
 	}
 	case VehicleModelInfo_FrontSeat:
 	{
-		out = allModelInfo[model].FrontSeat;
+		out = info->FrontSeat;
 		break;
 	}
 	case VehicleModelInfo_RearSeat:
 	{
-		out = allModelInfo[model].RearSeat;
+		out = info->RearSeat;
 		break;
 	}
 	case VehicleModelInfo_PetrolCap:
 	{
-		out = allModelInfo[model].PetrolCap;
+		out = info->PetrolCap;
 		break;
 	}
 	case VehicleModelInfo_WheelsFront:
 	{
-		out = allModelInfo[model].FrontWheel;
+		out = info->FrontWheel;
 		break;
 	}
 	case VehicleModelInfo_WheelsRear:
 	{
-		out = allModelInfo[model].RearWheel;
+		out = info->RearWheel;
 		break;
 	}
 	case VehicleModelInfo_WheelsMid:
 	{
-		out = allModelInfo[model].MidWheel;
+		out = info->MidWheel;
 		break;
 	}
 	case VehicleModelInfo_FrontBumperZ:
 	{
-		out.x = out.y = out.z = allModelInfo[model].FrontBumperZ;
+		out.x = out.y = out.z = info->FrontBumperZ;
 		break;
 	}
 	case VehicleModelInfo_RearBumperZ:
 	{
-		out.x = out.y = out.z = allModelInfo[model].RearBumperZ;
+		out.x = out.y = out.z = info->RearBumperZ;
 		break;
 	}
 	default:
@@ -280,6 +281,38 @@ inline bool getVehicleModelInfo(int model, VehicleModelInfoType type, Vector3& o
 	}
 	}
 	return true;
+}
+
+inline bool getVehicleModelInfo(int model, VehicleModelInfoType type, Vector3& out, IVehiclesComponent* component)
+{
+	if (model >= 20000 && model <= 24999)
+	{
+		if (!component)
+		{
+			return false;
+		}
+		const CustomVehicleModelData* data = component->getCustomVehicleModelData(model);
+		if (!data)
+		{
+			return false;
+		}
+		const VehicleModelInfo& info = data->modelInfo;
+		switch (type)
+		{
+		case VehicleModelInfo_Size: out = info.Size; break;
+		case VehicleModelInfo_FrontSeat: out = info.FrontSeat; break;
+		case VehicleModelInfo_RearSeat: out = info.RearSeat; break;
+		case VehicleModelInfo_PetrolCap: out = info.PetrolCap; break;
+		case VehicleModelInfo_WheelsFront: out = info.FrontWheel; break;
+		case VehicleModelInfo_WheelsRear: out = info.RearWheel; break;
+		case VehicleModelInfo_WheelsMid: out = info.MidWheel; break;
+		case VehicleModelInfo_FrontBumperZ: out.x = out.y = out.z = info.FrontBumperZ; break;
+		case VehicleModelInfo_RearBumperZ: out.x = out.y = out.z = info.RearBumperZ; break;
+		default: return false;
+		}
+		return true;
+	}
+	return getVehicleModelInfo(model, type, out);
 }
 
 }

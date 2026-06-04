@@ -9,7 +9,7 @@ namespace Impl
 /// Returns 0xFF for invalid vehicles, and returns 0 for vehicles with only a driver.
 inline uint8_t getVehiclePassengerSeats(int model)
 {
-	if (!isValidVehicleModel(model))
+	if (model < 400 || model > 611)
 	{
 		return 255;
 	}
@@ -230,6 +230,24 @@ inline uint8_t getVehiclePassengerSeats(int model)
 	};
 
 	return allSeats[model - 400];
+}
+
+inline uint8_t getVehiclePassengerSeats(int model, IVehiclesComponent* component)
+{
+	if (model >= 20000 && model <= 24999)
+	{
+		if (!component)
+		{
+			return 255;
+		}
+		const CustomVehicleModelData* data = component->getCustomVehicleModelData(model);
+		if (!data)
+		{
+			return 255;
+		}
+		return data->passengerSeats;
+	}
+	return getVehiclePassengerSeats(model);
 }
 
 }

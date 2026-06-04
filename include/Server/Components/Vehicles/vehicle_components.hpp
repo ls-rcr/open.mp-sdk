@@ -242,6 +242,12 @@ inline bool isValidComponentForVehicleModel(int vehicleModel, int componentId)
 		return true;
 	}
 
+
+	if (vehicleModel >= 20000 && vehicleModel <= 24999
+		&& ((componentId >= 1008 && componentId <= 1010) || componentId == 1087))
+	{
+		return true;
+	}
 	componentId -= 1000;
 	if (componentId < 0 || componentId >= MAX_VEHICLE_COMPONENTS - 2)
 	{

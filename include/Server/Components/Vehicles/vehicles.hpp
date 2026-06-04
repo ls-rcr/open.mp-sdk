@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <list>
+#include <unordered_map>
 #include <sdk.hpp>
 
 struct IPlayer;
@@ -420,6 +421,12 @@ struct VehicleEventHandler
 	virtual bool onVehicleSirenStateChange(IPlayer& player, IVehicle& vehicle, uint8_t sirenState) { return true; }
 };
 
+struct CustomVehicleModelData
+{
+	VehicleModelInfo modelInfo;
+	uint8_t passengerSeats;
+};
+
 /// A vehicle pool
 static const UID VehicleComponent_UID = UID(0x3f1f62ee9e22ab19);
 struct IVehiclesComponent : public IPoolComponent<IVehicle>
@@ -433,6 +440,9 @@ struct IVehiclesComponent : public IPoolComponent<IVehicle>
 	virtual IVehicle* create(const VehicleSpawnData& data) = 0;
 
 	virtual IEventDispatcher<VehicleEventHandler>& getEventDispatcher() = 0;
+
+	virtual bool registerCustomVehicleModel(int modelId, const VehicleModelInfo& info, uint8_t passengerSeats) = 0;
+	virtual const CustomVehicleModelData* getCustomVehicleModelData(int modelId) const = 0;
 };
 
 /// Player vehicle data
@@ -468,10 +478,11 @@ namespace Impl
 {
 inline bool isValidVehicleModel(int model)
 {
-	if (model < 400 || model > 611)
+	if ((model >= 400 && model <= 611) || (model >= 20000 && model <= 24999))
 	{
-		return false;
+		return true;
 	}
-	return true;
+	return false;
 }
+
 }
