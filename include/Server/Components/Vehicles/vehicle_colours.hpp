@@ -658,7 +658,16 @@ inline void getRandomVehicleColour(int modelid, int& colour1, int& colour2, int&
 	static const uint8_t colour3Squalo[8] = { 0x00, 0x01, 0x00, 0x01, 0x01, 0x01, 0x01, 0x01 };
 	static const uint8_t colour4Squalo[8] = { 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01 };
 
-	if (modelid > 611 || modelid < 400)
+	if (modelid >= 20000)
+	{
+		// Custom (client-side) vehicle models have no entry in the colour table,
+		// so the usual out-of-range path would hand back 127/127 ("no colour")
+		// and the vehicle spawns black. Give them a real random GTA palette pair.
+		uint16_t index = static_cast<uint16_t>(rand() % 1158);
+		colour1 = vehiclePrimaryColours[index];
+		colour2 = vehicleSecondaryColours[index];
+	}
+	else if (modelid > 611 || modelid < 400)
 	{
 		colour1 = 127;
 		colour2 = 127;
